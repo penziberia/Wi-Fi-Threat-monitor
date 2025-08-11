@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Scan History</title>
+  <style>
+    body {
+      background-color: #121212;
+      color: #ffffff;
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #1f1f1f;
+      padding: 20px;
+      display: flex;
+      align-items: center;
+    }
+    .back-arrow {
+      font-size: 1.5em;
+      color: #ffffff;
+      text-decoration: none;
+      margin-right: 15px;
+    }
+    header h1 {
+      flex-grow: 1;
+      text-align: center;
+      margin: 0;
+      font-size: 1.8em;
+    }
+    nav {
+      background-color: #292929;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+    }
+    nav a {
+      color: #ffffff;
+      text-decoration: none;
+      margin: 0 10px;
+    }
+    .container {
+      padding: 20px;
+    }
+    .card {
+      background-color: #1e1e1e;
+      padding: 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+    .entry {
+      border-bottom: 1px solid #333;
+      padding: 10px 0;
+    }
+    .timestamp {
+      font-size: 0.9em;
+      color: #888;
+      margin-bottom: 5px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="{{ url_for('dashboard') }}" class="back-arrow" title="Back to Dashboard">&#8592;</a>
+    <h1>Scan History</h1>
+  </header>
+
+  <nav>
+    <a href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a href="{{ url_for('history') }}">Scan History</a>
+  </nav>
+
+  <div class="container">
+    <div class="card">
+      <h2>Previous Scans</h2>
+      <div id="history-list">
+        {% for log in logs %}
+          <div class="entry">
+            <div class="timestamp">{{ log[4] }}</div>
+            <div>IP: {{ log[0] }}</div>
+            <div>MAC: {{ log[1] }}</div>
+            <div>Risk: {{ log[2] }}</div>
+            <div>Ports: {{ log[3] }}</div>
+          </div>
+        {% else %}
+          <div class="entry">No scan history found.</div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</body>
+</html>

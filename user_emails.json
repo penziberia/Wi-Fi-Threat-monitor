@@ -1,0 +1,15 @@
+[
+  {
+    "ip": "192.168.1.12",
+    "email": "alice@example.com"
+  },
+  {
+    "ip": "192.168.1.15",
+    "email": "bob@example.com"
+  },
+
+  {
+    "ip": "127.0.0.1",
+    "email": "natasha.kaberia@strathmore.edu"
+  }
+]

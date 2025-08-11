@@ -1,0 +1,14 @@
+[
+  {
+    "email": "natasha.kaberia@strathmore.edu",
+    "devices": []
+  },
+  {
+    "ip": "127.0.0.1",
+    "email": "natasha.kaberia@strathmore.edu",
+    "alerted_macs": [],
+    "devices": [
+      "bc:f4:d4:22:f6:97"
+    ]
+  }
+]

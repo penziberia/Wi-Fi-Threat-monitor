@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Wi-Fi Threat Monitor</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-dark text-white">
+  <nav class="navbar navbar-dark bg-secondary">
+    <div class="container d-flex justify-content-between align-items-center">
+      <span class="navbar-brand">Wi-Fi Threat Monitor</span>
+      <a href="/history" class="btn btn-light btn-sm">View Scan History</a>
+    </div>
+  </nav>
+
+  <div class="container mt-4">
+    <div class="mb-3">
+      <label for="email" class="form-label">Enter Your Email to Receive Alerts:</label>
+      <input type="email" class="form-control" id="email" placeholder="your@email.com" />
+      <button class="btn btn-primary mt-2" onclick="registerEmail()">Register</button>
+    </div>
+
+    <hr class="text-white"/>
+
+    <h4>Network Overview</h4>
+    <button id="scan-btn" class="btn btn-warning mb-3">Run Scan</button>
+    <h5>Devices Found: <span id="device-count">0</span></h5>
+    <table class="table table-dark table-bordered">
+      <thead>
+        <tr>
+          <th>IP</th><th>MAC</th><th>Open Ports</th><th>Risk</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="devices-body"></tbody>
+    </table>
+
+    <h5>Whitelist</h5>
+    <ul id="whitelist" class="list-group mb-4"></ul>
+
+    <h5>Blacklist</h5>
+    <ul id="blacklist" class="list-group mb-4"></ul>
+  </div>
+
+  <script>
+    function riskClass(risk) {
+      switch (risk) {
+        case 'Low': return 'text-success';
+        case 'Medium': return 'text-warning';
+        case 'High': return 'text-danger';
+        default: return '';
+      }
+    }
+
+    function registerEmail() {
+      const email = document.getElementById('email').value;
+      if (!email) {
+        alert("Please enter a valid email.");
+        return;
+      }
+
+      fetch('/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email })
+      }).then(() => {
+        alert("Email registered!");
+      });
+    }
+
+    function runScan() {
+      fetch('/scan', { method: 'POST' })
+        .then(r => r.json())
+        .then(data => {
+          document.getElementById('device-count').textContent = data.length;
+          let tbody = document.getElementById('devices-body');
+          tbody.innerHTML = '';
+          data.forEach(d => {
+            tbody.innerHTML += `
+              <tr>
+                <td>${d.ip}</td>
+                <td>${d.mac}</td>
+                <td>${d.open_ports.join(', ') || 'None'}</td>
+                <td class="${riskClass(d.risk)}">${d.risk}</td>
+                <td>
+                  <button class="btn btn-success btn-sm" onclick="addToList('whitelist', '${d.ip}', '${d.mac}')">Whitelist</button>
+                  <button class="btn btn-danger btn-sm" onclick="addToList('blacklist', '${d.ip}', '${d.mac}')">Blacklist</button>
+                </td>
+              </tr>
+            `;
+          });
+          loadLists();
+        });
+    }
+
+    function addToList(list, ip, mac) {
+      fetch('/' + list, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ip, mac })
+      }).then(() => runScan());
+    }
+
+    function removeFromList(mac) {
+      fetch('/remove', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mac })
+      }).then(() => runScan());
+    }
+
+    function loadLists() {
+      fetch('/lists')
+        .then(r => r.json())
+        .then(data => {
+          const whitelist = document.getElementById('whitelist');
+          const blacklist = document.getElementById('blacklist');
+          whitelist.innerHTML = '';
+          blacklist.innerHTML = '';
+
+          data.whitelist.forEach(d => {
+            whitelist.innerHTML += `
+              <li class="list-group-item bg-dark text-white">
+                ${d.ip} (${d.mac})
+                <button class="btn btn-sm btn-warning float-end" onclick="removeFromList('${d.mac}')">Remove</button>
+              </li>
+            `;
+          });
+
+          data.blacklist.forEach(d => {
+            blacklist.innerHTML += `
+              <li class="list-group-item bg-dark text-white">
+                ${d.ip} (${d.mac})
+                <button class="btn btn-sm btn-warning float-end" onclick="removeFromList('${d.mac}')">Remove</button>
+              </li>
+            `;
+          });
+        });
+    }
+
+    // Bind scan button only; remove auto-scan on load
+    document.getElementById('scan-btn').onclick = runScan;
+  </script>
+</body>
+</html>
